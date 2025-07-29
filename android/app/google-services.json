@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "489843245241",
+    "project_id": "rollin-a8bff",
+    "storage_bucket": "rollin-a8bff.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:489843245241:android:55a63c28af7c9dca865b68",
+        "android_client_info": {
+          "package_name": "com.example.rollin_backstage"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyANH9YzW2rWDrNzzNMLZDb1p04rO2hWMz0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
