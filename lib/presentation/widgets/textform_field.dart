@@ -42,11 +42,11 @@ class CommonTextField extends StatelessWidget {
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
-          borderSide: BorderSide(color: AppColours.primaryColor),
+          borderSide: BorderSide(color: AppColours.shineWhite),
         ),
         enabledBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
-          borderSide: BorderSide(color: AppColours.primaryColor),
+          borderSide: BorderSide(color: AppColours.shineWhite),
         ),
       ),
     );

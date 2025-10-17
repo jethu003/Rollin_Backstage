@@ -38,7 +38,7 @@ class MyApp extends StatelessWidget {
           labelLarge: TextStyle(fontFamily: 'NotoSans'),
         ),
       ),
-      home: TheatreLogin(), // Your main login screen
+      home: TheatreLoginScreen(), // Your main login screen
     );
   }
 }
