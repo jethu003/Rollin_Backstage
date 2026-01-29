@@ -3,22 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'package:rollin_backstage/data/repositories/complete_profile_repository.dart';
 import 'package:rollin_backstage/domain/usecases/complete_profile_usecase.dart';
 import 'package:rollin_backstage/domain/entities/complete_profile.dart';
-
 import 'package:rollin_backstage/presentation/blocs/complete_profile/bloc/complete_profile_bloc.dart';
 import 'package:rollin_backstage/presentation/blocs/complete_profile/bloc/complete_profile_event.dart';
 import 'package:rollin_backstage/presentation/blocs/complete_profile/bloc/complete_profile_state.dart';
 import 'package:rollin_backstage/presentation/blocs/imagepicker/bloc/imagepickers_bloc.dart';
-
 import 'package:rollin_backstage/presentation/resourses/app_colours.dart';
 import 'package:rollin_backstage/presentation/screens/authentication/auth_widgets/custom_dialogue.dart';
 import 'package:rollin_backstage/presentation/screens/authentication/theatre_login.dart';
 import 'package:rollin_backstage/presentation/widgets/custom_button.dart';
 import 'package:rollin_backstage/presentation/widgets/flushbar.dart';
 import 'package:rollin_backstage/presentation/widgets/textform_field.dart';
+import 'package:rollin_backstage/presentation/widgets/custom_shimmer.dart'; 
 
 class CompleteProfile extends StatefulWidget {
   const CompleteProfile({
@@ -48,10 +46,12 @@ class _CompleteProfileState extends State<CompleteProfile> {
 
   final ValueNotifier<Map<String, double>> latLngNotifier = ValueNotifier({});
 
+  bool _isSubmitting = false; // ✅ shimmer flag
+
   @override
   void initState() {
     super.initState();
-    nameController.text = widget.name;   
+    nameController.text = widget.name;
     emailController.text = widget.email;
   }
 
@@ -73,18 +73,17 @@ class _CompleteProfileState extends State<CompleteProfile> {
           return BlocListener<UserProfileBloc, UserProfileState>(
             listener: (context, state) {
               if (state is UserProfileLoading) {
-                showFlushBar(context, "Submiting Profile",
-                    );
+                setState(() => _isSubmitting = true);
               } else if (state is UserProfileSuccess) {
-                showFlushBar(context, "Profile submitted Successfully",
-                    );
+                setState(() => _isSubmitting = false);
+                showFlushBar(context, "Profile submitted successfully");
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (_) => TheatreLoginScreen()),
                 );
               } else if (state is UserProfileFailure) {
-                showFlushBar(context,state.error,
-                    );
+                setState(() => _isSubmitting = false);
+                showFlushBar(context, state.error);
               }
             },
             child: Scaffold(
@@ -104,7 +103,6 @@ class _CompleteProfileState extends State<CompleteProfile> {
                         ),
                         const SizedBox(height: 15),
 
-                        // 👤 Name
                         CommonTextField(
                           controller: nameController,
                           hintText: 'Name',
@@ -114,7 +112,6 @@ class _CompleteProfileState extends State<CompleteProfile> {
                         ),
                         const SizedBox(height: 15),
 
-                        // 📧 Email
                         CommonTextField(
                           controller: emailController,
                           hintText: 'Email',
@@ -124,7 +121,6 @@ class _CompleteProfileState extends State<CompleteProfile> {
                         ),
                         const SizedBox(height: 15),
 
-                        // 📍 Location Picker
                         CommonTextField(
                           controller: locationController,
                           hintText: 'Location',
@@ -164,7 +160,6 @@ class _CompleteProfileState extends State<CompleteProfile> {
                         ),
                         const SizedBox(height: 15),
 
-                        //  Image Picker (max 3)
                         BlocBuilder<ImagePickerBloc, ImagePickerState>(
                           builder: (context, state) {
                             return Column(
@@ -223,8 +218,7 @@ class _CompleteProfileState extends State<CompleteProfile> {
                                             );
                                       }
                                     } else {
-                                      showFlushBar(context, "You can select up to only 3 images",
-                    );
+                                      showFlushBar(context, "You can select up to only 3 images");
                                     }
                                   },
                                   buttonColor: AppColours.primaryColor,
@@ -238,7 +232,6 @@ class _CompleteProfileState extends State<CompleteProfile> {
 
                         const SizedBox(height: 15),
 
-                        // 🏠 Address Fields
                         CommonTextField(
                           controller: streetController,
                           hintText: 'Street',
@@ -285,36 +278,47 @@ class _CompleteProfileState extends State<CompleteProfile> {
 
                         const SizedBox(height: 20),
 
-                        //  Submit
-                        CustomButton(
-                          buttonText: 'SUBMIT',
-                          onPressed: () {
-                            FocusScope.of(context).unfocus();
-                            final imageBloc = newContext.read<ImagePickerBloc>();
-                            final profile = UserProfileEntity(
-                              id: widget.id,
-                              name: nameController.text.trim(),
-                              email: emailController.text.trim(),
-                              location: locationController.text.trim(),
-                              street: streetController.text.trim(),
-                              landmark: landmarkController.text.trim(),
-                              city: cityController.text.trim(),
-                              state: stateController.text.trim(),
-                              pincode: pincodeController.text.trim(),
-                              images: imageBloc.state.images.map((f) => f.path).toList(),
-                              lat: latLngNotifier.value['lat'] ?? 0.0,
-                              lng: latLngNotifier.value['lng'] ?? 0.0,
-                              status: "pending",
-                            );
+                        // ✅ Shimmer when submitting
+                        _isSubmitting
+                            ? CustomShimmer(
+                                duration: const Duration(seconds: 3),
+                                child: CustomButton(
+                                  buttonText: 'SUBMITTING...',
+                                  onPressed: () {},
+                                  buttonColor: AppColours.primaryColor,
+                                  textColor: AppColours.shineBlack,
+                                  padding: EdgeInsets.zero,
+                                ),
+                              )
+                            : CustomButton(
+                                buttonText: 'SUBMIT',
+                                onPressed: () {
+                                  FocusScope.of(context).unfocus();
+                                  final imageBloc = newContext.read<ImagePickerBloc>();
+                                  final profile = UserProfileEntity(
+                                    id: widget.id,
+                                    name: nameController.text.trim(),
+                                    email: emailController.text.trim(),
+                                    location: locationController.text.trim(),
+                                    street: streetController.text.trim(),
+                                    landmark: landmarkController.text.trim(),
+                                    city: cityController.text.trim(),
+                                    state: stateController.text.trim(),
+                                    pincode: pincodeController.text.trim(),
+                                    images: imageBloc.state.images.map((f) => f.path).toList(),
+                                    lat: latLngNotifier.value['lat'] ?? 0.0,
+                                    lng: latLngNotifier.value['lng'] ?? 0.0,
+                                    status: "pending",
+                                  );
 
-                            newContext
-                                .read<UserProfileBloc>()
-                                .add(SubmitProfileEvent(profile));
-                          },
-                          buttonColor: AppColours.primaryColor,
-                          textColor: AppColours.shineBlack,
-                          padding: EdgeInsets.zero,
-                        ),
+                                  newContext
+                                      .read<UserProfileBloc>()
+                                      .add(SubmitProfileEvent(profile));
+                                },
+                                buttonColor: AppColours.primaryColor,
+                                textColor: AppColours.shineBlack,
+                                padding: EdgeInsets.zero,
+                              ),
                       ],
                     ),
                   ),

@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:rollin_backstage/presentation/resourses/app_colours.dart';
 import 'package:rollin_backstage/presentation/screens/authentication/theatre_login.dart';
+import 'package:rollin_backstage/presentation/screens/splash_screen/splashscreen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,7 +39,7 @@ class MyApp extends StatelessWidget {
           labelLarge: TextStyle(fontFamily: 'NotoSans'),
         ),
       ),
-      home: TheatreLoginScreen(), // Your main login screen
+      home: SplashScreen(), // Your main login screen
     );
   }
 }

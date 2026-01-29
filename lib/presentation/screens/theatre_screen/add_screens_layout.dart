@@ -201,36 +201,91 @@ class _AddScreenAndLayoutPageState extends State<AddScreenAndLayoutPage> {
                 buttonColor: AppColours.primaryColor,
                 textColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                onPressed: () {
-                  List<Map<String, dynamic>> tiersData = [];
-                  for (int i = 0; i < _numOfTiers; i++) {
-                    tiersData.add({
-                      "tierName": _tierNameControllers[i].text,
-                      "price":
-                          double.tryParse(_tierPriceControllers[i].text) ?? 0.0,
-                      "rows": int.tryParse(_tierRowControllers[i].text) ?? 5,
-                      "cols": int.tryParse(_tierColumnControllers[i].text) ?? 8,
-                      "rowPartitions":
-                          _parsePartitions(_tierRowPartitionControllers[i].text),
-                      "colPartitions":
-                          _parsePartitions(_tierColPartitionControllers[i].text),
-                    });
-                  }
+                // onPressed: () {
+                //   List<Map<String, dynamic>> tiersData = [];
+                //   for (int i = 0; i < _numOfTiers; i++) {
+                //     tiersData.add({
+                //       "tierName": _tierNameControllers[i].text,
+                //       "price":
+                //           double.tryParse(_tierPriceControllers[i].text) ?? 0.0,
+                //       "rows": int.tryParse(_tierRowControllers[i].text) ?? 5,
+                //       "cols": int.tryParse(_tierColumnControllers[i].text) ?? 8,
+                //       "rowPartitions":
+                //           _parsePartitions(_tierRowPartitionControllers[i].text),
+                //       "colPartitions":
+                //           _parsePartitions(_tierColPartitionControllers[i].text),
+                //     });
+                //   }
 
-                  // print(tiersData);
-                  print(user!.uid);
+                  
 
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => TheatreScreenLayoutBuilder(
-                        screenName: _screenNameController.text,
+                //   Navigator.push(
+                //     context,
+                //     MaterialPageRoute(
+                //       builder: (_) => TheatreScreenLayoutBuilder(
+                //         screenName: _screenNameController.text,
                          
-                        tiers: tiersData, theatreId: user!.uid,
-                      ),
-                    ),
-                  );
-                },
+                //         tiers: tiersData, theatreId: user!.uid,
+                //       ),
+                //     ),
+                //   );
+                // },
+                onPressed: () {
+  List<Map<String, dynamic>> tiersData = [];
+
+  for (int i = 0; i < _numOfTiers; i++) {
+    String name = _tierNameControllers[i].text.trim();
+    String rows = _tierRowControllers[i].text.trim();
+    String cols = _tierColumnControllers[i].text.trim();
+
+    
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Tier ${i + 1}: Please enter Tier Name")),
+      );
+      return;
+    }
+
+    if (rows.isEmpty || int.tryParse(rows) == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Tier ${i + 1}: Please enter valid Rows")),
+      );
+      return;
+    }
+
+    if (cols.isEmpty || int.tryParse(cols) == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Tier ${i + 1}: Please enter valid Columns")),
+      );
+      return;
+    }
+
+    
+    tiersData.add({
+      "tierName": name,
+      "price": double.tryParse(_tierPriceControllers[i].text) ?? 0.0,
+      "rows": int.parse(rows),
+      "cols": int.parse(cols),
+      "rowPartitions": _parsePartitions(
+          _tierRowPartitionControllers[i].text),
+      "colPartitions": _parsePartitions(
+          _tierColPartitionControllers[i].text),
+    });
+  }
+
+  // MOVE TO NEXT PAGE
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => TheatreScreenLayoutBuilder(
+        screenName: _screenNameController.text,
+        tiers: tiersData,
+        theatreId: user!.uid,
+      ),
+    ),
+  );
+},
+
               ),
             ),
           ],

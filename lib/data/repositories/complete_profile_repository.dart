@@ -11,8 +11,8 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
   UserProfileRepositoryImpl(this.firestore);
 
-  // Cloudinary details
-  final String cloudName = "drrb3q6nl"; // your cloud name
+  
+  final String cloudName = "drrb3q6nl"; //  cloud name
   final String uploadPreset = "rollin_theatre"; // your preset
 
   Future<String?> _uploadToCloudinary(File file, String adminId, int index) async {

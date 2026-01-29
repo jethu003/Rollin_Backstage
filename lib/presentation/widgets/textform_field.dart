@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rollin_backstage/presentation/resourses/app_colours.dart';
 
-
 class CommonTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
@@ -9,6 +8,7 @@ class CommonTextField extends StatelessWidget {
   final Function(String) onTextChanged;
   final Icon icon;  
   final bool isPasswordField;  
+  final Widget? suffixIcon; // 
 
   const CommonTextField({
     super.key,
@@ -18,6 +18,7 @@ class CommonTextField extends StatelessWidget {
     required this.onTextChanged,
     required this.icon,  
     this.isPasswordField = false,  
+    this.suffixIcon, // 
   });
 
   @override
@@ -29,13 +30,19 @@ class CommonTextField extends StatelessWidget {
       cursorColor: AppColours.insideGrey,
       controller: controller,
       obscureText: isPasswordField,  
-      style: const TextStyle(color: AppColours.insideGrey,
-      fontSize: 14
+      style: const TextStyle(
+        color: AppColours.insideGrey,
+        fontSize: 14,
       ),
       decoration: InputDecoration(
         prefixIcon: icon,
+        suffixIcon: suffixIcon, // 👈 added suffixIcon support
         hintText: hintText,
-        hintStyle: const TextStyle(color:AppColours.insideGrey,fontSize: 13,fontWeight: FontWeight.normal), 
+        hintStyle: const TextStyle(
+          color: AppColours.insideGrey,
+          fontSize: 13,
+          fontWeight: FontWeight.normal,
+        ), 
         border: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
           borderSide: BorderSide.none,

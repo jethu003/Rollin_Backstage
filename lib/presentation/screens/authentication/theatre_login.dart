@@ -11,14 +11,21 @@ import 'package:rollin_backstage/presentation/screens/bottom_navigator/bottom_na
 import 'package:rollin_backstage/presentation/widgets/custom_button.dart';
 import 'package:rollin_backstage/presentation/widgets/flushbar.dart';
 import 'package:rollin_backstage/presentation/widgets/textform_field.dart';
+import 'package:rollin_backstage/presentation/widgets/custom_shimmer.dart';
 import 'theatre_register.dart';
-import '../movies/movies.dart';
 
-class TheatreLoginScreen extends StatelessWidget {
-  TheatreLoginScreen({super.key});
+class TheatreLoginScreen extends StatefulWidget {
+  const TheatreLoginScreen({super.key});
 
+  @override
+  State<TheatreLoginScreen> createState() => _TheatreLoginScreenState();
+}
+
+class _TheatreLoginScreenState extends State<TheatreLoginScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+
+  bool _obscurePassword = true;
 
   @override
   Widget build(BuildContext context) {
@@ -46,30 +53,20 @@ class TheatreLoginScreen extends StatelessWidget {
                   if (state is TheatreLoginApproved) {
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (_) => BottomNavigator()),
+                      MaterialPageRoute(builder: (_) => const BottomNavigator()),
                     );
                   } else if (state is TheatreLoginBlocked) {
-                   showFlushBar(context, "Your account is blocked",
-                    );
+                    showFlushBar(context, "Your account is blocked");
                   } else if (state is TheatreLoginPending) {
-                    showFlushBar(context, "Pending admin approval",
-                    );
+                    showFlushBar(context, "Pending admin approval");
                   } else if (state is TheatreLoginNotRegistered) {
-                   showFlushBar(context, "Please Register First",
-                    );
+                    showFlushBar(context, "Please Register First");
                   } else if (state is TheatreLoginError) {
-                  showFlushBar(context, "Check email and password",
-                    );
+                    showFlushBar(context, "Check email and password");
                   }
                 },
                 builder: (context, state) {
-                  if (state is TheatreLoginLoading) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColours.primaryColor,
-                      ),
-                    );
-                  }
+                  final isLoading = state is TheatreLoginLoading;
 
                   return Column(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -81,6 +78,8 @@ class TheatreLoginScreen extends StatelessWidget {
                           fontSize: 16,
                         ),
                       ),
+
+                      /// EMAIL
                       CommonTextField(
                         controller: emailController,
                         hintText: 'Enter Email',
@@ -92,73 +91,119 @@ class TheatreLoginScreen extends StatelessWidget {
                         ),
                         isPasswordField: false,
                       ),
+
+                      /// PASSWORD WITH TOGGLE 👁️
                       CommonTextField(
                         controller: passwordController,
                         hintText: 'Enter Password',
                         onTextChanged: (_) {},
                         icon: const Icon(
-                          Icons.password_outlined,
+                          Icons.lock_outline,
                           color: AppColours.insideGrey,
                           size: 15,
                         ),
-                        isPasswordField: true,
+                        isPasswordField: _obscurePassword,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: AppColours.insideGrey,
+                            size: 18,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        ),
                       ),
-                      CustomButton(
-                        buttonText: 'LOGIN',
-                        onPressed: () {
-                          FocusScope.of(context).unfocus();
-                          final email = emailController.text.trim();
-                          final password = passwordController.text.trim();
 
-                          // Validation
-                          final emailRegex =
-                              RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-
-                          if (email.isEmpty || password.isEmpty) {
-                          showFlushBar(context, "Fill all Fields",);
-                            return;
-                          }
-
-                          if (!emailRegex.hasMatch(email)) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Enter a valid email"),
-                                backgroundColor: Colors.red,
+                      /// LOGIN BUTTON / SHIMMER
+                      isLoading
+                          ? CustomShimmer(
+                              baseColor: AppColours.primaryColor,
+                              duration: const Duration(seconds: 2),
+                              child: Container(
+                                height: 50,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: AppColours.primaryColor,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  'Logging in...',
+                                  style: TextStyle(
+                                    color: AppColours.shineBlack,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
-                            );
-                            return;
-                          }
+                            )
+                          : CustomButton(
+                              buttonText: 'LOGIN',
+                              onPressed: () {
+                                FocusScope.of(context).unfocus();
 
-                          context
-                              .read<TheatreLoginBloc>()
-                              .add(LoginWithEmail(email, password));
+                                final email =
+                                    emailController.text.trim();
+                                final password =
+                                    passwordController.text.trim();
 
-                          
-                        },
-                        buttonColor: AppColours.primaryColor,
-                        textColor: AppColours.shineBlack,
-                        padding: const EdgeInsets.all(0),
-                      ),
+                                final emailRegex = RegExp(
+                                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+
+                                if (email.isEmpty || password.isEmpty) {
+                                  showFlushBar(context, "Fill all Fields");
+                                  return;
+                                }
+
+                                if (!emailRegex.hasMatch(email)) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text("Enter a valid email"),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                context.read<TheatreLoginBloc>().add(
+                                      LoginWithEmail(email, password),
+                                    );
+                              },
+                              buttonColor: AppColours.primaryColor,
+                              textColor: AppColours.shineBlack,
+                              padding: EdgeInsets.zero,
+                            ),
+
+                      /// REGISTER
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           const Text(
                             'Not a user?',
                             style: TextStyle(
-                                color: AppColours.shineWhite, fontSize: 12),
+                              color: AppColours.shineWhite,
+                              fontSize: 12,
+                            ),
                           ),
                           TextButton(
                             onPressed: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (_) => TheatreRegister()),
+                                  builder: (_) => TheatreRegister(),
+                                ),
                               );
                             },
                             child: const Text(
                               'Register',
                               style: TextStyle(
-                                  color: AppColours.primaryColor, fontSize: 12),
+                                color: AppColours.primaryColor,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                         ],

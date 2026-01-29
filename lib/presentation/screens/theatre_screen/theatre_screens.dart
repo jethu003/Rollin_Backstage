@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:rollin_backstage/presentation/screens/theatre_screen/add_screens_layout.dart';
 import 'package:rollin_backstage/presentation/screens/theatre_screen/create_show.dart';
+import 'package:rollin_backstage/presentation/widgets/custom_appbar.dart';
 
 class TheatreScreensPage extends StatefulWidget {
   final String theatreId = FirebaseAuth.instance.currentUser!.uid;
@@ -18,7 +19,7 @@ class _TheatreScreensPageState extends State<TheatreScreensPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Your Screens")),
+      appBar: CustomAppBar(),
       body: StreamBuilder<DocumentSnapshot>(
         stream: FirebaseFirestore.instance
             .collection('userprofile')
@@ -125,7 +126,7 @@ class _TheatreScreensPageState extends State<TheatreScreensPage> {
                           flex: 2,
                           child: Center(
                             child: Text(
-                              "No shows",
+                              "",
                               style: TextStyle(color: Colors.white70),
                             ),
                           ),

@@ -11,20 +11,29 @@ import 'package:rollin_backstage/presentation/screens/authentication/complete_pr
 import 'package:rollin_backstage/presentation/widgets/custom_button.dart';
 import 'package:rollin_backstage/presentation/widgets/flushbar.dart';
 import 'package:rollin_backstage/presentation/widgets/textform_field.dart';
+import 'package:rollin_backstage/presentation/widgets/custom_shimmer.dart';
 
-class TheatreRegister extends StatelessWidget {
-  TheatreRegister({super.key});
+class TheatreRegister extends StatefulWidget {
+  const TheatreRegister({super.key});
 
+  @override
+  State<TheatreRegister> createState() => _TheatreRegisterState();
+}
+
+class _TheatreRegisterState extends State<TheatreRegister> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+
+  bool _obscurePassword = true;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => TheatreRegisterBloc(
         registerUseCase: RegisterTheatreUseCase(
-            TheatreRepositoryImpl(FirebaseFirestore.instance)),
+          TheatreRepositoryImpl(FirebaseFirestore.instance),
+        ),
       ),
       child: Scaffold(
         backgroundColor: AppColours.shineBlack,
@@ -46,19 +55,19 @@ class TheatreRegister extends StatelessWidget {
               child: BlocConsumer<TheatreRegisterBloc, TheatreRegisterState>(
                 listener: (context, state) {
                   if (state is TheatreRegisterSuccess) {
-                    showFlushBar(context, "Let Complete The Profile",
-                    );
+                    showFlushBar(context, "Let Complete The Profile");
                     Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => CompleteProfile(
-                                  id: state.uid,
-                                  name: nameController.text.trim(),
-                                  email: state.email,
-                                )));
-                  } else if (state is TheatreRegisterFailure) {
-                   showFlushBar(context, "Email Already Used",
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CompleteProfile(
+                          id: state.uid,
+                          name: nameController.text.trim(),
+                          email: state.email,
+                        ),
+                      ),
                     );
+                  } else if (state is TheatreRegisterFailure) {
+                    showFlushBar(context, "Email Already Used");
                   }
                 },
                 builder: (context, state) {
@@ -76,6 +85,8 @@ class TheatreRegister extends StatelessWidget {
                           ),
                         ),
                       ),
+
+                      /// THEATRE NAME
                       CommonTextField(
                         controller: nameController,
                         hintText: 'Theatre Name',
@@ -86,6 +97,8 @@ class TheatreRegister extends StatelessWidget {
                         ),
                         isPasswordField: false,
                       ),
+
+                      /// EMAIL
                       CommonTextField(
                         controller: emailController,
                         hintText: 'Enter Email',
@@ -96,46 +109,76 @@ class TheatreRegister extends StatelessWidget {
                         ),
                         isPasswordField: false,
                       ),
+
+                      /// PASSWORD WITH TOGGLE 
                       CommonTextField(
                         controller: passwordController,
                         hintText: 'Enter Password',
                         onTextChanged: (_) {},
                         icon: const Icon(
-                          Icons.password_outlined,
+                          Icons.lock_outline,
                           color: AppColours.insideGrey,
                         ),
-                        isPasswordField: true,
+                        isPasswordField: _obscurePassword,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: AppColours.insideGrey,
+                            size: 18,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        ),
                       ),
+
                       const SizedBox(height: 20),
+
+                      /// REGISTER BUTTON / SHIMMER
                       state is TheatreRegisterLoading
-                          ? const Center(child: CircularProgressIndicator())
+                          ? CustomShimmer(
+                              baseColor: AppColours.primaryColor,
+                              duration: const Duration(seconds: 3),
+                              child: CustomButton(
+                                buttonText: 'REGISTERING...',
+                                onPressed: () {},
+                                buttonColor: AppColours.primaryColor,
+                                textColor: AppColours.shineBlack,
+                                padding: EdgeInsets.zero,
+                              ),
+                            )
                           : CustomButton(
                               buttonText: 'REGISTER',
                               onPressed: () {
                                 FocusScope.of(context).unfocus();
+
                                 final name = nameController.text.trim();
                                 final email = emailController.text.trim();
-                                final password = passwordController.text.trim();
+                                final password =
+                                    passwordController.text.trim();
 
-                                // VALIDATIONS
                                 final emailRegex = RegExp(
                                     r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
 
                                 if (name.isEmpty ||
                                     email.isEmpty ||
                                     password.isEmpty) {
-                                showFlushBar(context, "All Fields Required",
-                    );
+                                  showFlushBar(
+                                      context, "All Fields Required");
                                   return;
                                 }
 
                                 if (!emailRegex.hasMatch(email)) {
-                                showFlushBar(context, "Enter A Valid Email",
-                    );
+                                  showFlushBar(
+                                      context, "Enter A Valid Email");
                                   return;
                                 }
 
-                                // If validation passes, trigger Bloc event
+                                // trigger Bloc event
                                 context.read<TheatreRegisterBloc>().add(
                                       RegisterButtonClicked(
                                         name: name,
